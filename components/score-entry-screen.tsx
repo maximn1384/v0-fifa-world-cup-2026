@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useHackathon } from "@/lib/hackathon-context";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,15 +17,16 @@ import { Slider } from "@/components/ui/slider";
 import { Check, RotateCcw } from "lucide-react";
 
 export function ScoreEntryScreen() {
-  const { teams, criteria, addScore } = useHackathon();
+  const { teams, criteria, judges, addScore } = useHackathon();
 
-  const [judgeName, setJudgeName] = useState("");
+  const [selectedJudgeId, setSelectedJudgeId] = useState("");
   const [selectedTeamId, setSelectedTeamId] = useState("");
   const [scores, setScores] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const selectedTeam = teams.find((t) => t.id === selectedTeamId);
+  const selectedJudge = judges.find((j) => j.id === selectedJudgeId);
 
   const totalScore =
     criteria.length > 0
@@ -39,7 +39,7 @@ export function ScoreEntryScreen() {
   };
 
   const handleSubmit = () => {
-    if (!judgeName.trim() || !selectedTeamId) return;
+    if (!selectedJudgeId || !selectedTeamId) return;
 
     const finalScores: Record<string, number> = {};
     criteria.forEach((c) => {
@@ -48,7 +48,7 @@ export function ScoreEntryScreen() {
 
     addScore({
       teamId: selectedTeamId,
-      judgeName: judgeName.trim(),
+      judgeName: selectedJudge?.name || "",
       scores: finalScores,
       notes: notes.trim(),
     });
@@ -62,6 +62,18 @@ export function ScoreEntryScreen() {
     setNotes("");
     setSubmitted(false);
   };
+
+  if (judges.length === 0) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <p className="text-muted-foreground">
+            No judges available. Please add judges in the Settings tab first.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (teams.length === 0) {
     return (
@@ -102,19 +114,21 @@ export function ScoreEntryScreen() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-primary">Judge Information</CardTitle>
+          <CardTitle className="text-primary">Select Judge</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-2">
-            <Label htmlFor="judgeName">Your Name</Label>
-            <Input
-              id="judgeName"
-              placeholder="Enter your name..."
-              value={judgeName}
-              onChange={(e) => setJudgeName(e.target.value)}
-              className="text-lg"
-            />
-          </div>
+          <Select value={selectedJudgeId} onValueChange={setSelectedJudgeId}>
+            <SelectTrigger className="h-12 text-lg">
+              <SelectValue placeholder="Choose your name..." />
+            </SelectTrigger>
+            <SelectContent>
+              {judges.map((judge) => (
+                <SelectItem key={judge.id} value={judge.id} className="text-lg">
+                  {judge.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </CardContent>
       </Card>
 
@@ -201,7 +215,7 @@ export function ScoreEntryScreen() {
                 <Button
                   size="lg"
                   onClick={handleSubmit}
-                  disabled={!judgeName.trim()}
+                  disabled={!selectedJudgeId}
                   className="bg-accent hover:bg-accent/90 h-14 px-8 text-lg"
                 >
                   <Check className="mr-2 size-5" />

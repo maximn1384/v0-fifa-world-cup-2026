@@ -12,12 +12,16 @@ export function SettingsScreen() {
   const {
     teams,
     criteria,
+    judges,
     addTeam,
     updateTeam,
     deleteTeam,
     addCriterion,
     updateCriterion,
     deleteCriterion,
+    addJudge,
+    updateJudge,
+    deleteJudge,
   } = useHackathon();
 
   const [newTeamName, setNewTeamName] = useState("");
@@ -35,6 +39,10 @@ export function SettingsScreen() {
     minScore: 1,
     maxScore: 10,
   });
+
+  const [newJudgeName, setNewJudgeName] = useState("");
+  const [editingJudgeId, setEditingJudgeId] = useState<string | null>(null);
+  const [editingJudgeName, setEditingJudgeName] = useState("");
 
   const handleAddTeam = () => {
     if (newTeamName.trim()) {
@@ -69,6 +77,21 @@ export function SettingsScreen() {
       updateCriterion(editingCriterionId, editingCriterion);
       setEditingCriterionId(null);
       setEditingCriterion({ name: "", minScore: 1, maxScore: 10 });
+    }
+  };
+
+  const handleAddJudge = () => {
+    if (newJudgeName.trim()) {
+      addJudge(newJudgeName.trim());
+      setNewJudgeName("");
+    }
+  };
+
+  const handleUpdateJudge = () => {
+    if (editingJudgeId && editingJudgeName.trim()) {
+      updateJudge(editingJudgeId, editingJudgeName.trim());
+      setEditingJudgeId(null);
+      setEditingJudgeName("");
     }
   };
 
@@ -149,6 +172,95 @@ export function SettingsScreen() {
                           size="icon"
                           variant="ghost"
                           onClick={() => deleteTeam(team.id)}
+                          className="text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-primary">Judges</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex gap-2">
+            <Input
+              placeholder="Enter judge name..."
+              value={newJudgeName}
+              onChange={(e) => setNewJudgeName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleAddJudge()}
+              className="flex-1"
+            />
+            <Button onClick={handleAddJudge} className="bg-secondary hover:bg-secondary/90">
+              <Plus className="mr-1 size-4" />
+              Add Judge
+            </Button>
+          </div>
+
+          <div className="space-y-2">
+            {judges.length === 0 ? (
+              <p className="text-muted-foreground py-4 text-center text-sm">
+                No judges added yet. Add your first judge above.
+              </p>
+            ) : (
+              judges.map((judge) => (
+                <div
+                  key={judge.id}
+                  className="bg-muted/50 flex items-center justify-between rounded-lg p-3"
+                >
+                  {editingJudgeId === judge.id ? (
+                    <div className="flex flex-1 items-center gap-2">
+                      <Input
+                        value={editingJudgeName}
+                        onChange={(e) => setEditingJudgeName(e.target.value)}
+                        onKeyDown={(e) =>
+                          e.key === "Enter" && handleUpdateJudge()
+                        }
+                        className="flex-1"
+                        autoFocus
+                      />
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={handleUpdateJudge}
+                        className="text-secondary"
+                      >
+                        <Check className="size-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => setEditingJudgeId(null)}
+                      >
+                        <X className="size-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className="font-medium">{judge.name}</span>
+                      <div className="flex gap-1">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => {
+                            setEditingJudgeId(judge.id);
+                            setEditingJudgeName(judge.name);
+                          }}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => deleteJudge(judge.id)}
                           className="text-destructive hover:text-destructive"
                         >
                           <Trash2 className="size-4" />

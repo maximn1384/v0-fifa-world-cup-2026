@@ -20,6 +20,11 @@ export interface Criterion {
   maxScore: number;
 }
 
+export interface Judge {
+  id: string;
+  name: string;
+}
+
 export interface Score {
   id: string;
   teamId: string;
@@ -32,6 +37,7 @@ export interface Score {
 interface HackathonContextType {
   teams: Team[];
   criteria: Criterion[];
+  judges: Judge[];
   scores: Score[];
   addTeam: (name: string) => void;
   updateTeam: (id: string, name: string) => void;
@@ -39,6 +45,9 @@ interface HackathonContextType {
   addCriterion: (criterion: Omit<Criterion, "id">) => void;
   updateCriterion: (id: string, criterion: Partial<Criterion>) => void;
   deleteCriterion: (id: string) => void;
+  addJudge: (name: string) => void;
+  updateJudge: (id: string, name: string) => void;
+  deleteJudge: (id: string) => void;
   addScore: (score: Omit<Score, "id" | "timestamp">) => void;
   getTeamScores: (teamId: string) => Score[];
   getTeamAverageScore: (teamId: string) => number;
@@ -63,6 +72,7 @@ const defaultCriteria: Criterion[] = [
 export function HackathonProvider({ children }: { children: ReactNode }) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [criteria, setCriteria] = useState<Criterion[]>(defaultCriteria);
+  const [judges, setJudges] = useState<Judge[]>([]);
   const [scores, setScores] = useState<Score[]>([]);
 
   const addTeam = useCallback((name: string) => {
@@ -93,6 +103,18 @@ export function HackathonProvider({ children }: { children: ReactNode }) {
 
   const deleteCriterion = useCallback((id: string) => {
     setCriteria((prev) => prev.filter((c) => c.id !== id));
+  }, []);
+
+  const addJudge = useCallback((name: string) => {
+    setJudges((prev) => [...prev, { id: generateId(), name }]);
+  }, []);
+
+  const updateJudge = useCallback((id: string, name: string) => {
+    setJudges((prev) => prev.map((j) => (j.id === id ? { ...j, name } : j)));
+  }, []);
+
+  const deleteJudge = useCallback((id: string) => {
+    setJudges((prev) => prev.filter((j) => j.id !== id));
   }, []);
 
   const addScore = useCallback((score: Omit<Score, "id" | "timestamp">) => {
@@ -155,6 +177,7 @@ export function HackathonProvider({ children }: { children: ReactNode }) {
       value={{
         teams,
         criteria,
+        judges,
         scores,
         addTeam,
         updateTeam,
@@ -162,6 +185,9 @@ export function HackathonProvider({ children }: { children: ReactNode }) {
         addCriterion,
         updateCriterion,
         deleteCriterion,
+        addJudge,
+        updateJudge,
+        deleteJudge,
         addScore,
         getTeamScores,
         getTeamAverageScore,
